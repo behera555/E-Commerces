@@ -1,0 +1,176 @@
+@model E_Commerers.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container my-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-receipt me-2"></i>Order Details</h2>
+        <a asp-action="OrderHistory" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Orders
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Order Information -->
+        <div class="col-lg-8">
+            <!-- Order Summary Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Order Number:</strong></p>
+                            <p class="text-primary fs-5 fw-bold">@Model.OrderNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Order Date:</strong></p>
+                            <p>@Model.OrderDate.ToString("MMMM dd, yyyy hh:mm tt")</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Order Status:</strong></p>
+                            @if (Model.OrderStatus == "Pending")
+                            {
+                                <span class="badge bg-warning fs-6">@Model.OrderStatus</span>
+                            }
+                            else if (Model.OrderStatus == "Processing")
+                            {
+                                <span class="badge bg-info fs-6">@Model.OrderStatus</span>
+                            }
+                            else if (Model.OrderStatus == "Shipped")
+                            {
+                                <span class="badge bg-primary fs-6">@Model.OrderStatus</span>
+                            }
+                            else if (Model.OrderStatus == "Delivered")
+                            {
+                                <span class="badge bg-success fs-6">@Model.OrderStatus</span>
+                            }
+                            else if (Model.OrderStatus == "Cancelled")
+                            {
+                                <span class="badge bg-danger fs-6">@Model.OrderStatus</span>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Payment Status:</strong></p>
+                            @if (Model.PaymentStatus == "Paid")
+                            {
+                                <span class="badge bg-success fs-6">@Model.PaymentStatus</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning fs-6">@Model.PaymentStatus</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <div class="row align-items-center border-bottom py-3">
+                            <div class="col-md-2">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" class="img-fluid rounded" alt="@item.ProductName" />
+                                }
+                                else
+                                {
+                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-5">
+                                <h6 class="mb-1">@item.ProductName</h6>
+                                <p class="text-muted small mb-0">₹@item.Price.ToString("N2") each</p>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <p class="mb-0">Qty: @item.Quantity</p>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <p class="fw-bold mb-0">₹@item.Subtotal.ToString("N2")</p>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between mt-3 pt-3 border-top">
+                        <strong class="fs-5">Total Amount:</strong>
+                        <strong class="text-success fs-4">₹@Model.TotalAmount.ToString("N2")</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancel Order Button -->
+            @if (Model.OrderStatus == "Pending" || Model.OrderStatus == "Processing")
+            {
+                <form asp-action="CancelOrder" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Order
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- Shipping Information -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Shipping Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1 fw-bold">@Model.CustomerName</p>
+                    <p class="mb-1">@Model.Address</p>
+                    <p class="mb-1">@Model.City, @Model.State</p>
+                    <p class="mb-1">@Model.ZipCode</p>
+                    <hr />
+                    <p class="mb-1"><i class="bi bi-telephone me-2"></i>@Model.Phone</p>
+                    <p class="mb-0"><i class="bi bi-envelope me-2"></i>@Model.Email</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Payment Method:</strong></p>
+                    <p>@Model.PaymentMethod</p>
+                    <p class="mb-1"><strong>Payment Status:</strong></p>
+                    @if (Model.PaymentStatus == "Paid")
+                    {
+                        <span class="badge bg-success">Paid</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">Pending</span>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Order Notes</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Notes</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

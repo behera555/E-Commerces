@@ -1,0 +1,111 @@
+@model IEnumerable<E_Commerers.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <span class="text-secondary text-uppercase small letter-spacing-1">Admin Panel</span>
+            <h2 class="display-5 fw-bold text-white mb-0">Registered Users.</h2>
+        </div>
+        <span class="badge bg-white text-black rounded-0 px-3 py-2 text-uppercase letter-spacing-1">Total: @Model.Count()</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle border-secondary mb-0" style="background: transparent;">
+            <thead class="text-secondary text-uppercase small letter-spacing-1" style="border-bottom: 1px solid #333;">
+                <tr>
+                    <th class="py-3">User</th>
+                    <th class="py-3">Email</th>
+                    <th class="py-3">Phone</th>
+                    <th class="py-3">Location</th>
+                    <th class="py-3">Status</th>
+                    <th class="py-3 text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="py-3 ps-0">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-secondary bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 40px; height: 40px;">
+                                    @user.FullName?.Substring(0, 1).ToUpper()
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">@user.FullName</div>
+                                    <small class="text-secondary">@user.UserName</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="mailto:@user.Email" class="text-secondary text-decoration-none hover-white">@user.Email</a>
+                        </td>
+                        <td class="text-white">@user.PhoneNumber</td>
+                        <td class="text-secondary">
+                            @if (!string.IsNullOrEmpty(user.City))
+                            {
+                                <span>@user.City, @user.State</span>
+                            }
+                            else
+                            {
+                                <span class="opacity-50">N/A</span>
+                            }
+                        </td>
+                        <td>
+                            @if(user.LockoutEnd != null && user.LockoutEnd > DateTimeOffset.UtcNow)
+                            {
+                                <span class="badge bg-danger rounded-0 text-uppercase small letter-spacing-1">Blocked</span>
+                            }
+                            else if(user.EmailConfirmed)
+                            {
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-0 text-uppercase small letter-spacing-1">Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning rounded-0 text-uppercase small letter-spacing-1">Pending</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-outline-light btn-sm rounded-0 border-secondary text-secondary hover-white">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                
+                                <form asp-action="ToggleBlockUser" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Change block status?');">
+                                    @if(user.LockoutEnd != null && user.LockoutEnd > DateTimeOffset.UtcNow)
+                                    {
+                                        <button type="submit" class="btn btn-outline-warning btn-sm rounded-0" title="Unblock">
+                                            <i class="bi bi-unlock"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-0 hover-warning" title="Block">
+                                            <i class="bi bi-lock"></i>
+                                        </button>
+                                    }
+                                </form>
+
+                                <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Delete user permanently?');">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-0 hover-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <h3 class="text-secondary">No users found.</h3>
+        </div>
+    }
+</div>

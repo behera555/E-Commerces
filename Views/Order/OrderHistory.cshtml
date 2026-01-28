@@ -1,0 +1,79 @@
+@model List<E_Commerers.Models.Order>
+
+@{
+    ViewData["Title"] = "Order History";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-clock-history me-2"></i>Order History</h2>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 4rem;"></i>
+            <h4 class="mt-3">No Orders Yet</h4>
+            <p class="text-muted">You haven't placed any orders yet.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">
+                <i class="bi bi-shop me-2"></i>Start Shopping
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var order in Model)
+            {
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <small class="text-muted">Order Number</small>
+                                    <p class="mb-0 fw-bold">@order.OrderNumber</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <small class="text-muted">Order Date</small>
+                                    <p class="mb-0">@order.OrderDate.ToString("MMM dd, yyyy")</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <small class="text-muted">Total</small>
+                                    <p class="mb-0 fw-bold text-primary">₹@order.TotalAmount.ToString("N2")</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <small class="text-muted">Status</small>
+                                    <p class="mb-0">
+                                        @if (order.OrderStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Processing")
+                                        {
+                                            <span class="badge bg-info">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Shipped")
+                                        {
+                                            <span class="badge bg-primary">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Delivered")
+                                        {
+                                            <span class="badge bg-success">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Cancelled")
+                                        {
+                                            <span class="badge bg-danger">@order.OrderStatus</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

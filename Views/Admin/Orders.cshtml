@@ -1,0 +1,121 @@
+@model List<E_Commerers.Models.Order>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <span class="text-secondary text-uppercase small letter-spacing-1">Admin Panel</span>
+            <h2 class="display-5 fw-bold text-white mb-0">Orders Overview.</h2>
+        </div>
+        <div></div>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="text-center py-5 text-secondary">
+            <i class="bi bi-inbox fs-1 opacity-50 mb-3 d-block"></i>
+            <h3 class="fw-bold text-white">No Orders Yet</h3>
+            <p>New orders will appear here automatically.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="p-4 border border-secondary bg-transparent h-100">
+                    <span class="text-secondary text-uppercase small letter-spacing-1 d-block mb-2">Pending</span>
+                    <h2 class="display-5 fw-bold text-warning mb-0">@Model.Count(o => o.OrderStatus == "Pending")</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 border border-secondary bg-transparent h-100">
+                    <span class="text-secondary text-uppercase small letter-spacing-1 d-block mb-2">Processing</span>
+                    <h2 class="display-5 fw-bold text-info mb-0">@Model.Count(o => o.OrderStatus == "Processing")</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 border border-secondary bg-transparent h-100">
+                    <span class="text-secondary text-uppercase small letter-spacing-1 d-block mb-2">Delivered</span>
+                    <h2 class="display-5 fw-bold text-success mb-0">@Model.Count(o => o.OrderStatus == "Delivered")</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 border border-secondary bg-transparent h-100">
+                    <span class="text-secondary text-uppercase small letter-spacing-1 d-block mb-2">Total Revenue</span>
+                    <h2 class="display-5 fw-bold text-white mb-0">₹@Model.Where(o => o.OrderStatus != "Cancelled").Sum(o => o.TotalAmount).ToString("N0")</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle border-secondary mb-0" style="background: transparent;">
+                <thead class="text-secondary text-uppercase small letter-spacing-1" style="border-bottom: 1px solid #333;">
+                    <tr>
+                        <th class="py-3 ps-0">Order #</th>
+                        <th class="py-3">Customer</th>
+                        <th class="py-3">Date</th>
+                        <th class="py-3">Total</th>
+                        <th class="py-3">Payment</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="py-3 ps-0 font-monospace text-white">#@order.OrderNumber</td>
+                            <td>
+                                <div class="text-white fw-bold">@order.CustomerName</div>
+                                <div class="text-secondary small">@order.Email</div>
+                            </td>
+                            <td class="text-secondary small">@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                            <td class="font-monospace text-white">₹@order.TotalAmount.ToString("N2")</td>
+                            <td>
+                                @if (order.PaymentStatus == "Paid")
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-0 smaller">PAID</span>
+                                }
+                                else if (order.PaymentStatus == "Failed")
+                                {
+                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger rounded-0 smaller">FAILED</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning rounded-0 smaller">PENDING</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    string statusClass = order.OrderStatus switch {
+                                        "Pending" => "text-warning",
+                                        "Processing" => "text-info",
+                                        "Delivered" => "text-success",
+                                        "Shipped" => "text-primary",
+                                        "Cancelled" => "text-danger",
+                                        _ => "text-secondary"
+                                    };
+                                }
+                                <span class="@statusClass fw-bold small text-uppercase">@order.OrderStatus</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-outline-light btn-sm rounded-0 border-secondary text-secondary hover-white">
+                                    DETAILS &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .smaller { font-size: 0.7rem; letter-spacing: 1px; }
+</style>

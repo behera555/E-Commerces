@@ -1,0 +1,121 @@
+@model E_Commerers.Models.Order
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container my-5">
+    <div class="row g-5">
+        <!-- Billing Details -->
+        <div class="col-lg-7">
+            <h2 class="display-6 fw-bold mb-5">Checkout.</h2>
+            
+            <form asp-action="PlaceOrder" method="post" id="checkoutForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+
+                <div class="row g-4 mb-5">
+                    <h5 class="text-white text-uppercase letter-spacing-1 border-bottom border-secondary pb-2 mb-4">Shipping Information</h5>
+                    
+                    <div class="col-md-6">
+                        <label asp-for="CustomerName" class="form-label text-secondary small text-uppercase">Full Name</label>
+                        <input asp-for="CustomerName" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label text-secondary small text-uppercase">Phone</label>
+                        <input asp-for="Phone" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label text-secondary small text-uppercase">Email</label>
+                        <input asp-for="Email" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label text-secondary small text-uppercase">Address</label>
+                        <input asp-for="Address" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="City" class="form-label text-secondary small text-uppercase">City</label>
+                        <input asp-for="City" class="form-control bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label asp-for="State" class="form-label text-secondary small text-uppercase">State</label>
+                        <input asp-for="State" class="form-control bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="State" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label asp-for="ZipCode" class="form-label text-secondary small text-uppercase">Zip Code</label>
+                        <input asp-for="ZipCode" class="form-control bg-transparent border-secondary text-white rounded-0" />
+                        <span asp-validation-for="ZipCode" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-none d-lg-block">
+                    <button type="submit" class="btn btn-light w-100 btn-lg rounded-0 fw-bold text-uppercase letter-spacing-1 py-3">
+                        Place Order &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="card border border-secondary bg-transparent rounded-0 p-4 sticky-top" style="top: 100px;">
+                <h5 class="text-white text-uppercase letter-spacing-1 mb-4">Your Order</h5>
+                
+                <div class="d-flex flex-column gap-3 mb-4">
+                    @foreach (var item in ViewBag.CartItems as List<E_Commerers.Models.CartItem>)
+                    {
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-secondary bg-opacity-25" style="width: 50px; height: 50px;">
+                                    @if(!string.IsNullOrEmpty(item.ImageUrl)) {
+                                        <img src="@item.ImageUrl" style="width: 100%; height: 100%; object-fit: cover;" />
+                                    }
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 text-white small">@item.ProductName</h6>
+                                    <small class="text-secondary">Qty: @item.Quantity</small>
+                                </div>
+                            </div>
+                            <span class="text-white small">₹@((item.Price * item.Quantity).ToString("N0"))</span>
+                        </div>
+                    }
+                </div>
+
+                <hr class="border-secondary my-4" />
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Subtotal</span>
+                    <span class="text-white">₹@ViewBag.TotalAmount.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="text-secondary">Shipping</span>
+                    <span class="text-success text-uppercase small fw-bold">Free</span>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-5">
+                    <span class="text-white fs-4 fw-bold">Total</span>
+                    <span class="text-white fs-4 fw-bold">₹@ViewBag.TotalAmount.ToString("N2")</span>
+                </div>
+
+                <button type="submit" form="checkoutForm" class="btn btn-light w-100 btn-lg rounded-0 fw-bold text-uppercase letter-spacing-1 py-3 d-lg-none">
+                    Place Order &rarr;
+                </button>
+                
+                 <div class="mt-4 text-center">
+                    <small class="text-secondary"><i class="bi bi-shield-lock me-1"></i> Secure SSL Encryption</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

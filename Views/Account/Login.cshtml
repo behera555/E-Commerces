@@ -1,0 +1,45 @@
+@model E_Commerers.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="w-100" style="max-width: 400px;">
+        <h2 class="display-5 fw-bold text-center mb-5">Login.</h2>
+        
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label text-secondary small text-uppercase letter-spacing-1">Email Address</label>
+                <input asp-for="Email" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" placeholder="name@example.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label text-secondary small text-uppercase letter-spacing-1">Password</label>
+                <input asp-for="Password" class="form-control form-control-lg bg-transparent border-secondary text-white rounded-0" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input bg-transparent border-secondary rounded-0" />
+                    <label asp-for="RememberMe" class="form-check-label text-secondary small">Remember me</label>
+                </div>
+                <a href="#" class="text-secondary small text-decoration-none">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-light w-100 btn-lg rounded-0 fw-bold text-uppercase letter-spacing-1 py-3">
+                Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-5">
+            <span class="text-secondary">New here?</span>
+            <a asp-action="Register" class="text-white text-decoration-underline ms-2">Create an account</a>
+        </div>
+    </div>
+</div>

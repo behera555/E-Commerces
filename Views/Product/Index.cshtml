@@ -1,0 +1,40 @@
+﻿@model IEnumerable<E_Commerers.Models.Product>
+
+<h2 class="mb-4">Our Products</h2>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-3 mb-4">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                {
+                    <img src="@item.ImageUrl"
+                         class="card-img-top"
+                         style="height:200px; object-fit:cover;" />
+                }
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text text-success fw-bold">
+                        ₹ @item.Price
+                    </p>
+                    <p class="text-muted">
+                        @item.Category.Name
+                    </p>
+                    <p class="text-muted">
+                        @item.Description
+                    </p>
+                </div>
+
+                <div class="card-footer text-center">
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id"
+                       class="btn btn-primary btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

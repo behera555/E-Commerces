@@ -1,0 +1,198 @@
+@model E_Commerers.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details - Admin";
+}
+
+<div class="container-fluid my-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-receipt me-2"></i>Order Details</h2>
+        <a asp-action="Orders" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Orders
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Order Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Order Number:</strong></p>
+                            <p class="text-primary fs-5 fw-bold">@Model.OrderNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Order Date:</strong></p>
+                            <p>@Model.OrderDate.ToString("MMMM dd, yyyy hh:mm tt")</p>
+                        </div>
+                    </div>
+
+                    <!-- Status Update Forms -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <form asp-action="UpdateOrderStatus" method="post" class="mb-3">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <label class="form-label fw-bold">Order Status:</label>
+                                <div class="input-group">
+                                    <select name="status" class="form-select">
+                                        <option value="Pending" selected="@(Model.OrderStatus == "Pending")">Pending</option>
+                                        <option value="Processing" selected="@(Model.OrderStatus == "Processing")">Processing</option>
+                                        <option value="Shipped" selected="@(Model.OrderStatus == "Shipped")">Shipped</option>
+                                        <option value="Delivered" selected="@(Model.OrderStatus == "Delivered")">Delivered</option>
+                                        <option value="Cancelled" selected="@(Model.OrderStatus == "Cancelled")">Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <form asp-action="UpdatePaymentStatus" method="post" class="mb-3">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <label class="form-label fw-bold">Payment Status:</label>
+                                <div class="input-group">
+                                    <select name="status" class="form-select">
+                                        <option value="Pending" selected="@(Model.PaymentStatus == "Pending")">Pending</option>
+                                        <option value="Paid" selected="@(Model.PaymentStatus == "Paid")">Paid</option>
+                                        <option value="Failed" selected="@(Model.PaymentStatus == "Failed")">Failed</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-success">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                            {
+                                                <img src="@item.ImageUrl" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="@item.ProductName" />
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <strong>@item.ProductName</strong>
+                                        </td>
+                                        <td>₹@item.Price.ToString("N2")</td>
+                                        <td>@item.Quantity</td>
+                                        <td class="fw-bold">₹@item.Subtotal.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-light">
+                                    <td colspan="4" class="text-end"><strong>Total Amount:</strong></td>
+                                    <td class="fw-bold text-success fs-5">₹@Model.TotalAmount.ToString("N2")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Customer Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Customer Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1 fw-bold">@Model.CustomerName</p>
+                    <p class="mb-1"><i class="bi bi-envelope me-2"></i>@Model.Email</p>
+                    <p class="mb-0"><i class="bi bi-telephone me-2"></i>@Model.Phone</p>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Shipping Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1">@Model.Address</p>
+                    <p class="mb-1">@Model.City, @Model.State</p>
+                    <p class="mb-0">@Model.ZipCode</p>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Method:</strong> @Model.PaymentMethod</p>
+                    <p class="mb-0"><strong>Status:</strong> 
+                        @if (Model.PaymentStatus == "Paid")
+                        {
+                            <span class="badge bg-success">Paid</span>
+                        }
+                        else if (Model.PaymentStatus == "Failed")
+                        {
+                            <span class="badge bg-danger">Failed</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Pending</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <!-- Order Notes -->
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h6 class="mb-0">Order Notes</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Notes</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

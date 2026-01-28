@@ -1,0 +1,30 @@
+@model E_Commerers.Models.Order
+
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="text-center" style="max-width: 600px;">
+        <div class="mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle border border-white" style="width: 100px; height: 100px;">
+                <i class="bi bi-check-lg display-4 text-white"></i>
+            </div>
+        </div>
+        
+        <h1 class="display-4 fw-bold mb-3">Order Confirmed.</h1>
+        <p class="lead text-secondary mb-5">
+            Thank you for your purchase, @Model.CustomerName! <br>
+            Your order <strong class="text-white">#@Model.OrderNumber</strong> has been processed.
+        </p>
+        
+        <div class="d-flex gap-3 justify-content-center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light rounded-0 px-5 py-3 text-uppercase fw-bold letter-spacing-1">
+                Continue Shopping
+            </a>
+            <a asp-controller="Order" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-light rounded-0 px-5 py-3 text-uppercase fw-bold letter-spacing-1">
+                View Receipt
+            </a>
+        </div>
+    </div>
+</div>
